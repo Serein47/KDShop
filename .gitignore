@@ -34,7 +34,7 @@ scripts/media/resolved.json
 # Office 锁文件
 ~$*
 
-# 本地资料，不入库.dsh-write-test.txt
+# 本地资料，不入库
+.dsh-write-test.txt
 docs/实验报告模板*.docx
-docs/张昌业实验报告.docx
 docs/课程实验要求汇总.md

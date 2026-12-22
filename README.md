@@ -1,11 +1,23 @@
 # KDShop 多商家电商平台
 
-学号：____________　姓名：____________　班级：____________
+学号：_____202430452045_______　姓名：____张昌业________　班级：_____计算机科学与技术1班_____
 
 - 在线地址：<http://8.134.215.195/>
 - 代码仓库：<https://github.com/Serein47/KDShop>
 
 KDShop 是一个可在线访问的多商家电商平台，包含顾客端、商家端和平台端：顾客可以注册登录、浏览和搜索商品、加购、领券下单、模拟支付、确认收货、评价和申请售后；商家可以管理店铺与商品、发货、处理售后和查看结算；平台管理员可以审核商家、治理商品与订单、裁决售后、管理结算、账号权限与审计。
+
+## 界面预览
+
+| 首页 | 商品列表 |
+|---|---|
+| ![首页](docs/screenshots/home.png) | ![商品列表](docs/screenshots/list.png) |
+| **商品详情** | **购物车** |
+| ![商品详情](docs/screenshots/detail.png) | ![购物车](docs/screenshots/cart.png) |
+| **结算页** | **商家订单管理** |
+| ![结算页](docs/screenshots/checkout.png) | ![商家订单管理](docs/screenshots/merchant-orders.png) |
+| **平台看板** | **顾客浏览/购买记录** |
+| ![平台看板](docs/screenshots/admin-dashboard.png) | ![顾客浏览/购买记录](docs/screenshots/admin-users-activity.png) |
 
 ## 技术栈
 
@@ -52,7 +64,7 @@ KDShop/
 │   └── e2e/run.mjs           Playwright 端到端测试（6 个主线场景）
 ├── infra/                    Docker Compose（本地/生产）与 Nginx 配置
 ├── scripts/                  本地一键启停、检查、部署与冒烟脚本
-└── docs/                     AI 使用说明与实验报告
+└── docs/                     接口文档、界面截图、AI 使用说明与实验报告
 ```
 
 ## 快速开始（本地）
@@ -132,5 +144,6 @@ bash scripts/deploy-ecs.sh
 
 ## 文档
 
+- [接口文档](docs/接口文档/README.md)
 - [AI 使用情况说明](docs/ai-usage.md)
-- [实验报告（Word）](docs/实验报告.docx) / [实验报告（PDF）](docs/实验报告.pdf)
+- [实验报告（Word）](docs/张昌业实验报告.docx)
