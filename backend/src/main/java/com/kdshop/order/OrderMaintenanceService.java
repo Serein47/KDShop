@@ -353,11 +353,29 @@ public class OrderMaintenanceService {
                 .eq(MerchantOrder::getOrderId, sub.getOrderId())
                 .ne(MerchantOrder::getStatus, "COMPLETED"));
         if (remaining == null || remaining == 0) {
-            orderMapper.update(null, new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getId, sub.getOrderId())
-                    .eq(Order::getStatus, "PAID")
-                    .set(Order::getStatus, "COMPLETED")
-                    .set(Order::getCompletedAt, now));
+            // 与手动确认（OrderActionService.recomputeOrderStatus）同一聚合规则：
+            // 自动确认时主单可能已是 SHIPPED / PARTIALLY_SHIPPED，不能只匹配 PAID。
+            Order order = orderMapper.selectById(sub.getOrderId());
+            String from = order == null ? null : order.getStatus();
+            boolean completable = "PAID".equals(from) || "SHIPPED".equals(from)
+                    || "PARTIALLY_SHIPPED".equals(from) || "PRODUCING".equals(from);
+            if (completable) {
+                int updatedOrder = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getId, sub.getOrderId())
+                        .eq(Order::getStatus, from)
+                        .set(Order::getStatus, "COMPLETED")
+                        .set(Order::getCompletedAt, now));
+                if (updatedOrder > 0) {
+                    OrderStatusLog orderLog = new OrderStatusLog();
+                    orderLog.setScope("ORDER");
+                    orderLog.setOrderId(sub.getOrderId());
+                    orderLog.setFromStatus(from);
+                    orderLog.setToStatus("COMPLETED");
+                    orderLog.setOperatorType("SYSTEM");
+                    orderLog.setReason("AUTO_CONFIRM");
+                    statusLogMapper.insert(orderLog);
+                }
+            }
         }
         return true;
     }

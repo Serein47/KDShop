@@ -1,5 +1,6 @@
 package com.kdshop.order;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kdshop.auth.mapper.UserMapper;
 import com.kdshop.catalog.mapper.SkuMapper;
@@ -170,16 +171,51 @@ class OrderMaintenanceServiceTest {
     }
 
     @Test
-    void shippedSubOrderIsAutoConfirmed() {
+    void shippedSubOrderIsAutoConfirmedAndParentBecomesCompleted() {
+        MerchantOrder sub = new MerchantOrder();
+        sub.setId(9L);
+        sub.setOrderId(5L);
+        sub.setStatus("SHIPPED");
+        Order order = new Order();
+        order.setId(5L);
+        order.setStatus("SHIPPED");
+        when(merchantOrderMapper.selectList(any())).thenReturn(List.of(sub));
+        when(merchantOrderMapper.update(any(), any())).thenReturn(1);
+        when(merchantOrderMapper.selectCount(any())).thenReturn(0L);
+        when(orderMapper.selectById(5L)).thenReturn(order);
+        when(orderMapper.update(any(), any())).thenReturn(1);
+
+        assertThat(service.autoConfirmShipped()).isEqualTo(1);
+
+        org.mockito.ArgumentCaptor<LambdaUpdateWrapper<Order>> orderUpdate =
+                org.mockito.ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        verify(orderMapper).update(any(), orderUpdate.capture());
+        assertThat(orderUpdate.getValue().getSqlSet()).contains("status", "completed_at");
+        // 条件参数在调用 getSqlSegment() 生成 SQL 片段时才惰性填入 paramNameValuePairs
+        assertThat(orderUpdate.getValue().getSqlSegment()).contains("status", "id");
+        assertThat(orderUpdate.getValue().getParamNameValuePairs().values()).contains("SHIPPED", "COMPLETED");
+
+        org.mockito.ArgumentCaptor<com.kdshop.order.entity.OrderStatusLog> logs =
+                org.mockito.ArgumentCaptor.forClass(com.kdshop.order.entity.OrderStatusLog.class);
+        verify(statusLogMapper, org.mockito.Mockito.atLeastOnce()).insert(logs.capture());
+        assertThat(logs.getAllValues()).anyMatch(l -> "ORDER".equals(l.getScope())
+                && "SHIPPED".equals(l.getFromStatus()) && "COMPLETED".equals(l.getToStatus())
+                && "SYSTEM".equals(l.getOperatorType()) && "AUTO_CONFIRM".equals(l.getReason()));
+    }
+
+    @Test
+    void autoConfirmKeepsParentStateWhileOtherSubOrdersOpen() {
         MerchantOrder sub = new MerchantOrder();
         sub.setId(9L);
         sub.setOrderId(5L);
         sub.setStatus("SHIPPED");
         when(merchantOrderMapper.selectList(any())).thenReturn(List.of(sub));
         when(merchantOrderMapper.update(any(), any())).thenReturn(1);
-        when(merchantOrderMapper.selectCount(any())).thenReturn(0L);
+        when(merchantOrderMapper.selectCount(any())).thenReturn(1L);
 
         assertThat(service.autoConfirmShipped()).isEqualTo(1);
-        verify(orderMapper).update(any(), any());
+
+        verify(orderMapper, org.mockito.Mockito.never()).update(any(), any());
+        verify(orderMapper, org.mockito.Mockito.never()).selectById(any());
     }
 }
