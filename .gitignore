@@ -30,3 +30,6 @@ scripts/media/resolved.json
 
 # 临时 PR 描述
 .pr-body-*.md
+
+# Office 锁文件
+~$*

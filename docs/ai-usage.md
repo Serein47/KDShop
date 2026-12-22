@@ -14,7 +14,7 @@
 
 | 模块 | AI 参与了什么 | 关键文件（示例） |
 |---|---|---|
-| 需求、架构与文档 | 需求验收线、数据模型、ADR、接口文档、测试与部署文档的起草与整理 | `docs/requirements.md`、`docs/architecture.md`、`docs/data-model.md`、`docs/deployment.md` |
+| 需求与文档 | 需求整理、README 与实验报告的起草与整理 | `README.md`、`docs/实验报告.docx` |
 | 认证与会话 | 注册/登录/登出、邮箱验证、密码重置、会话与 CSRF、账号禁用踢下线 | `backend/src/main/java/com/kdshop/auth/**`、`config/SecurityConfig.java` |
 | 商品与购物车 | 类目/商品/详情、标签筛选、购物车合并与库存校验、浏览日志上报 | `backend/src/main/java/com/kdshop/catalog/**`、`frontend/src/views/shop/ProductDetailView.vue` |
 | 结算与订单 | 拆单、优惠券分摊、下单、取消、确认收货、订单状态维护、定时任务 | `backend/src/main/java/com/kdshop/order/**`（含 `OrderMaintenanceService.java`、`OrderActionService.java`） |
