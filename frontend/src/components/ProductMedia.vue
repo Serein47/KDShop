@@ -1,4 +1,3 @@
-<!-- AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { mediaUrl } from '@/api/media'

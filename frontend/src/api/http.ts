@@ -1,4 +1,3 @@
-// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import axios from 'axios'
 
 /** 与后端约定的统一响应体，见 docs/接口文档/README.md */

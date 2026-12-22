@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 拉取本地基础设施镜像，按顺序尝试多个来源并统一打回标准名前缀。
 # 用法：bash scripts/pull-images.sh
 set -uo pipefail

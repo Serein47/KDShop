@@ -1,4 +1,3 @@
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 一键应用演示素材：上传 MinIO → 绑定数据库 → 验证
 param(
     [string]$SqlFile = (Join-Path $PSScriptRoot 'bind-media.sql'),

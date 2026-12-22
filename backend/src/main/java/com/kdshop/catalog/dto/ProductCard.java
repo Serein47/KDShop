@@ -1,4 +1,3 @@
-// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.catalog.dto;
 
 /** 列表卡片：不返回库存明细与描述，控制载荷。 */

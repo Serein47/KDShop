@@ -1,4 +1,3 @@
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 从 docs/issues/*.md 批量创建 GitHub Issue
 # 用法：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-issues.ps1 -DryRun

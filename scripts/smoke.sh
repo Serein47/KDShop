@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 部署后冒烟：BASE_URL=http://8.134.215.195 bash scripts/smoke.sh
 set -eu
 BASE="${BASE_URL:-http://8.134.215.195}"

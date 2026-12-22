@@ -1,4 +1,3 @@
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # KDShop 本地一键启停：WSL 基础设施 + 后端(8080) + 前端(5173)
 #
 # 用法（任意目录执行均可）：

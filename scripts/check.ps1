@@ -1,4 +1,3 @@
-# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 本地一键检查：后端测试 + 前端类型检查与构建
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1
 param(

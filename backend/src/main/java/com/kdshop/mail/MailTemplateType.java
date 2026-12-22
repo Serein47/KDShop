@@ -1,4 +1,3 @@
-// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.mail;
 
 import java.util.Arrays;

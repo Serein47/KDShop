@@ -1,4 +1,3 @@
-// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import type { OrderStatus } from '@/api/order'
 
 const ORDER_LABELS: Record<string, string> = {
