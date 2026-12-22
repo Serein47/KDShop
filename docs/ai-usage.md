@@ -37,7 +37,8 @@
 
 ## 4. 代码注释标注约定
 
-- 所有源代码文件头部统一标注 `AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md`；`.vue` 用 HTML 注释，Java/TS 用 `//`，脚本用 `#`，SQL 用 `--`。
+- Java / TypeScript / Vue / 脚本源文件头部统一标注 `AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md`；`.vue` 用 HTML 注释，Java/TS 用 `//`，脚本用 `#`。
+- SQL 迁移文件不加头部标注：Flyway 按文件内容算 checksum，已应用的迁移一旦改动会导致校验失败、后端起不来。
 - 新增 / 修改代码时沿用该约定；若整段重写为本人手写，可去掉标注并在本节说明。
 
 ## 5. 自查清单（作者逐项确认）
