@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 检测图片背景是否接近纯白（用于筛选需要重跑的商品图）
 param(
     [string]$ImagesDir = (Join-Path $PSScriptRoot '../../infra/demo-assets/images/products'),

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 """从 docs/issues/*.md 批量创建 GitHub Issue。
 
 在 GitHub Actions 里跑（gh 已预装、token 由 GITHUB_TOKEN 提供）：

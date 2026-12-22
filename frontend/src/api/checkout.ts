@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import http, { type ApiResponse } from './http'
 
 export interface Address {

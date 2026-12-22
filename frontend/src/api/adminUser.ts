@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import http, { type ApiResponse } from './http'
 
 export interface AdminUser {
@@ -32,5 +33,17 @@ export async function enableUser(id: number): Promise<AdminUser> {
 
 export async function assignRoles(id: number, roles: string[]): Promise<AdminUser> {
   const { data } = await http.post<ApiResponse<AdminUser>>(`/admin/users/${id}/roles`, { roles })
+  return data.data
+}
+
+export interface AdminUserActivity {
+  userId: number
+  views: { productId: number; productName: string; viewedAt: string }[]
+  purchases: { orderNo: string; status: string; payAmount: number; createdAt: string; paidAt?: string }[]
+}
+
+/** 平台端顾客详情：最近浏览日志 + 购买（订单）记录。 */
+export async function fetchAdminUserActivity(id: number): Promise<AdminUserActivity> {
+  const { data } = await http.get<ApiResponse<AdminUserActivity>>(`/admin/users/${id}/activity`)
   return data.data
 }

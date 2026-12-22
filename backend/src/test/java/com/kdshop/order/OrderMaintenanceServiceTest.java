@@ -1,6 +1,9 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.order;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kdshop.auth.mapper.UserMapper;
 import com.kdshop.catalog.mapper.SkuMapper;
@@ -15,7 +18,9 @@ import com.kdshop.order.mapper.MerchantOrderMapper;
 import com.kdshop.order.mapper.OrderItemMapper;
 import com.kdshop.order.mapper.OrderMapper;
 import com.kdshop.order.mapper.OrderStatusLogMapper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -60,6 +65,18 @@ class OrderMaintenanceServiceTest {
             TransactionCallback<?> callback = invocation.getArgument(0);
             return callback.doInTransaction(txStatus);
         });
+    }
+
+    @BeforeAll
+    static void initMybatisLambdaCache() {
+        MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
+        TableInfoHelper.initTableInfo(assistant, Order.class);
+        TableInfoHelper.initTableInfo(assistant, MerchantOrder.class);
+        TableInfoHelper.initTableInfo(assistant, OrderItem.class);
+        TableInfoHelper.initTableInfo(assistant, com.kdshop.catalog.entity.Sku.class);
+        TableInfoHelper.initTableInfo(assistant, com.kdshop.checkout.entity.UserCoupon.class);
+        TableInfoHelper.initTableInfo(assistant, com.kdshop.payment.entity.Payment.class);
+        TableInfoHelper.initTableInfo(assistant, com.kdshop.mail.entity.EmailOutbox.class);
     }
 
     @Test
@@ -175,9 +192,12 @@ class OrderMaintenanceServiceTest {
         MerchantOrder sub = new MerchantOrder();
         sub.setId(9L);
         sub.setOrderId(5L);
+        sub.setSubOrderNo("KD202612220001-1");
         sub.setStatus("SHIPPED");
         Order order = new Order();
         order.setId(5L);
+        order.setOrderNo("KD202612220001");
+        order.setUserId(1L);
         order.setStatus("SHIPPED");
         when(merchantOrderMapper.selectList(any())).thenReturn(List.of(sub));
         when(merchantOrderMapper.update(any(), any())).thenReturn(1);
@@ -201,6 +221,11 @@ class OrderMaintenanceServiceTest {
         assertThat(logs.getAllValues()).anyMatch(l -> "ORDER".equals(l.getScope())
                 && "SHIPPED".equals(l.getFromStatus()) && "COMPLETED".equals(l.getToStatus())
                 && "SYSTEM".equals(l.getOperatorType()) && "AUTO_CONFIRM".equals(l.getReason()));
+        org.mockito.ArgumentCaptor<com.kdshop.mail.entity.EmailOutbox> outbox =
+                org.mockito.ArgumentCaptor.forClass(com.kdshop.mail.entity.EmailOutbox.class);
+        verify(emailOutboxMapper).insert(outbox.capture());
+        assertThat(outbox.getValue().getTemplate()).isEqualTo("ORDER_CONFIRMED");
+        assertThat(outbox.getValue().getBizKey()).isEqualTo("order_confirmed:KD202612220001-1");
     }
 
     @Test
@@ -216,6 +241,7 @@ class OrderMaintenanceServiceTest {
         assertThat(service.autoConfirmShipped()).isEqualTo(1);
 
         verify(orderMapper, org.mockito.Mockito.never()).update(any(), any());
-        verify(orderMapper, org.mockito.Mockito.never()).selectById(any());
+        verify(orderMapper).selectById(5L);
+        verify(emailOutboxMapper, org.mockito.Mockito.never()).insert(any(com.kdshop.mail.entity.EmailOutbox.class));
     }
 }

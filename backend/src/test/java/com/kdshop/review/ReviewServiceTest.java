@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.review;
 
 import com.kdshop.auth.entity.User;

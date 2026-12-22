@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.order;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -352,10 +353,10 @@ public class OrderMaintenanceService {
         Long remaining = merchantOrderMapper.selectCount(new LambdaQueryWrapper<MerchantOrder>()
                 .eq(MerchantOrder::getOrderId, sub.getOrderId())
                 .ne(MerchantOrder::getStatus, "COMPLETED"));
-        if (remaining == null || remaining == 0) {
+        Order order = orderMapper.selectById(sub.getOrderId());
+        if (order != null && (remaining == null || remaining == 0)) {
             // 与手动确认（OrderActionService.recomputeOrderStatus）同一聚合规则：
             // 自动确认时主单可能已是 SHIPPED / PARTIALLY_SHIPPED，不能只匹配 PAID。
-            Order order = orderMapper.selectById(sub.getOrderId());
             String from = order == null ? null : order.getStatus();
             boolean completable = "PAID".equals(from) || "SHIPPED".equals(from)
                     || "PARTIALLY_SHIPPED".equals(from) || "PRODUCING".equals(from);
@@ -377,6 +378,29 @@ public class OrderMaintenanceService {
                 }
             }
         }
+        if (order != null) {
+            notifyConfirmed(order, sub, now);
+        }
         return true;
+    }
+
+    /** 自动确认收货同样发「确认收货成功」邮件；与手动确认共用同一模板与 bizKey 规则。 */
+    private void notifyConfirmed(Order order, MerchantOrder sub, LocalDateTime now) {
+        EmailOutbox outbox = new EmailOutbox();
+        User user = userMapper.selectById(order.getUserId());
+        outbox.setToEmail(user == null ? "unknown@kdshop.local" : user.getEmail());
+        outbox.setTemplate("ORDER_CONFIRMED");
+        outbox.setBizKey("order_confirmed:" + sub.getSubOrderNo());
+        outbox.setStatus("PENDING");
+        try {
+            outbox.setPayloadJson(objectMapper.writeValueAsString(Map.of(
+                    "orderNo", order.getOrderNo(),
+                    "subOrderNo", sub.getSubOrderNo(),
+                    "completedAt", now.toString(),
+                    "orderUrl", "/orders/" + order.getOrderNo())));
+        } catch (Exception e) {
+            outbox.setPayloadJson("{}");
+        }
+        emailOutboxMapper.insert(outbox);
     }
 }

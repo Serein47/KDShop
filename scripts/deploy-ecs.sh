@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 把本地构建产物发布到 ECS（g1027@8.134.215.195，ssh 别名 ecs）
 set -euo pipefail
 

@@ -1,3 +1,4 @@
+<!-- AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md -->
 <script setup lang="ts">
 const supportEmail = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) ?? 'support@kdshop.dev'
 const faqs = [

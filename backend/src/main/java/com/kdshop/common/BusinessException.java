@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.common;
 
 /** 业务异常：携带错误码与可选补充数据，由全局处理器转成统一响应。 */

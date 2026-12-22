@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 本地开发环境变量（点源使用： . .\scripts\dev-env.ps1）
 # 目的：把 JAVA_HOME 固定到 JDK 21，避免机器上多个 JDK 互相干扰。
 

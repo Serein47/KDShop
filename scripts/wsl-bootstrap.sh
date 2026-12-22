@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 在 WSL(Ubuntu) 里安装 Docker Engine，数据目录放在 g1027 用户下。
 # 使用：sudo bash scripts/wsl-bootstrap.sh
 set -euo pipefail

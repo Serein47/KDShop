@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 扫描已生成的图片，生成并执行绑定 SQL（每个商品取实际存在的图）
 param(
     [string]$ImagesDir = (Join-Path $PSScriptRoot '../../infra/demo-assets/images/products'),

@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import http, { type ApiResponse } from './http'
 
 export interface CategoryNode {
@@ -123,6 +124,11 @@ export async function fetchProducts(query: ProductQuery): Promise<PageResult<Pro
 export async function fetchProduct(id: number | string): Promise<ProductDetail> {
   const { data } = await http.get<ApiResponse<ProductDetail>>(`/products/${id}`)
   return unwrap(data)
+}
+
+/** 登录用户打开商品详情后上报一条浏览日志；匿名浏览不在服务端记录。 */
+export async function reportProductView(productId: number): Promise<void> {
+  await http.post('/me/browse-logs', { productId })
 }
 
 export async function fetchShop(id: number | string): Promise<ShopPage> {

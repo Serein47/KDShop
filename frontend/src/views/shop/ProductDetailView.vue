@@ -1,7 +1,8 @@
+<!-- AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { fetchProduct, yuan, type ProductDetail } from '@/api/catalog'
+import { fetchProduct, reportProductView, yuan, type ProductDetail } from '@/api/catalog'
 import ProductMedia from '@/components/ProductMedia.vue'
 import { ElMessage } from 'element-plus'
 import { useCartStore } from '@/stores/cart'
@@ -131,6 +132,10 @@ onMounted(async () => {
     product.value = await fetchProduct(route.params.id as string)
   favorited.value = Boolean(product.value?.favorited)
     skuId.value = product.value.skus[0]?.id ?? null
+    // 课程要求：记录顾客浏览日志；上报失败不影响正常浏览
+    if (auth.user && product.value) {
+      reportProductView(product.value.id).catch(() => {})
+    }
   } catch {
     failed.value = true
   }

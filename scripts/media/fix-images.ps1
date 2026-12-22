@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 针对个别生成错误的商品，用指定提示词重跑（flux 模型，主体还原度更好）
 param(
     [string]$FixList = (Join-Path $PSScriptRoot 'fix-list.json'),

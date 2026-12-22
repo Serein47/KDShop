@@ -122,6 +122,17 @@
 
 > 发货邮件按**子单**发，一个订单跨三个商家就发三封，各自带自己的商品与运单号。
 
+### 9. `ORDER_CONFIRMED` 确认收货成功
+
+| 项 | 内容 |
+|---|---|
+| 触发 | 顾客手动确认收货，或系统自动确认收货（子单 `SHIPPED → COMPLETED`） |
+| 收件人 | 订单所属顾客 |
+| 业务键 | `order_confirmed:{subOrderNo}` |
+| 主题 | 确认收货成功，订单 `{orderNo}` |
+| 变量 | `orderNo`、`subOrderNo`、`completedAt`、`orderUrl` |
+| 正文要点 | 确认的子单号、确认时间、查看订单入口 |
+
 ## 验收线
 
 1. 注册后 Mailpit 收到验证邮件，点链接能完成验证

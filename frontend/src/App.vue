@@ -1,3 +1,4 @@
+<!-- AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md -->
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import { RouterView } from 'vue-router'

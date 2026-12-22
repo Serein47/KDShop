@@ -1,8 +1,10 @@
+<!-- AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md -->
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  assignRoles, disableUser, enableUser, fetchAdminUsers, ROLE_LABELS, type AdminUser,
+  assignRoles, disableUser, enableUser, fetchAdminUsers, fetchAdminUserActivity, ROLE_LABELS,
+  type AdminUser, type AdminUserActivity,
 } from '@/api/adminUser'
 
 const list = ref<AdminUser[]>([])
@@ -13,6 +15,10 @@ const roleDialog = ref(false)
 const roleTarget = ref<AdminUser | null>(null)
 const selectedRoles = ref<string[]>([])
 const saving = ref(false)
+const detailDialog = ref(false)
+const detailTarget = ref<AdminUser | null>(null)
+const activity = ref<AdminUserActivity | null>(null)
+const detailLoading = ref(false)
 const allRoles = Object.keys(ROLE_LABELS)
 
 async function load() {
@@ -51,6 +57,20 @@ function openRoles(user: AdminUser) {
   roleTarget.value = user
   selectedRoles.value = [...user.roles]
   roleDialog.value = true
+}
+
+async function openDetail(user: AdminUser) {
+  detailTarget.value = user
+  activity.value = null
+  detailDialog.value = true
+  detailLoading.value = true
+  try {
+    activity.value = await fetchAdminUserActivity(user.id)
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '加载顾客记录失败')
+  } finally {
+    detailLoading.value = false
+  }
 }
 
 async function saveRoles() {
@@ -101,6 +121,7 @@ async function saveRoles() {
           <td>{{ u.status === 'ACTIVE' ? '正常' : '已禁用' }}</td>
           <td>{{ u.lastLoginAt ? u.lastLoginAt.replace('T', ' ').slice(0, 16) : '—' }}</td>
           <td class="actions">
+            <button class="link" @click="openDetail(u)">详情</button>
             <button class="link" @click="openRoles(u)">角色</button>
             <button class="link" @click="toggle(u)">{{ u.status === 'ACTIVE' ? '禁用' : '启用' }}</button>
           </td>
@@ -115,6 +136,37 @@ async function saveRoles() {
       <template #footer>
         <button class="btn btn--ghost" @click="roleDialog = false">取消</button>
         <button class="btn btn--solid" :disabled="saving" @click="saveRoles">{{ saving ? '保存中…' : '保存' }}</button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="detailDialog" :title="'顾客记录：' + (detailTarget?.nickname || detailTarget?.email || '')" width="720px">
+      <div v-if="detailLoading" class="state">加载中…</div>
+      <template v-else-if="activity">
+        <h3>浏览记录</h3>
+        <table v-if="activity.views.length" class="table">
+          <thead><tr><th>商品</th><th>时间</th></tr></thead>
+          <tbody>
+            <tr v-for="(v, i) in activity.views" :key="i">
+              <td>{{ v.productName }}</td>
+              <td>{{ v.viewedAt.replace('T', ' ').slice(0, 16) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="muted">暂无浏览记录</p>
+
+        <h3>购买记录</h3>
+        <table v-if="activity.purchases.length" class="table">
+          <thead><tr><th>订单号</th><th>状态</th><th>金额</th><th>下单时间</th></tr></thead>
+          <tbody>
+            <tr v-for="p in activity.purchases" :key="p.orderNo">
+              <td>{{ p.orderNo }}</td>
+              <td>{{ p.status }}</td>
+              <td>¥{{ (p.payAmount / 100).toFixed(2) }}</td>
+              <td>{{ p.createdAt.replace('T', ' ').slice(0, 16) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="muted">暂无购买记录</p>
       </template>
     </el-dialog>
   </div>
@@ -132,5 +184,6 @@ th { color: var(--muted); font-weight: 500; }
 .link { border: 0; background: none; color: var(--rust); cursor: pointer; font-size: 12px; margin-right: 8px; }
 .muted { color: var(--muted); }
 .roles { display: grid; gap: 8px; }
+h3 { font-size: 14px; margin: 16px 0 8px; }
 .state { color: var(--muted); padding: 40px 0; }
 </style>

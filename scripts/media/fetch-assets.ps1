@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 按 manifest 生成演示图片（Pollinations / Flux，免费无需 key）
 # 免费额度：约 1 张 / 45 秒 / IP，脚本会重试并放慢节奏
 # 用法：powershell -ExecutionPolicy Bypass -File scripts/media/fetch-assets.ps1 -Pilot -MaxPerProduct 1

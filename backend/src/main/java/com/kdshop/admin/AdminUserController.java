@@ -1,6 +1,8 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.admin;
 
 import com.kdshop.admin.dto.AdminUserView;
+import com.kdshop.admin.dto.AdminUserActivityView;
 import com.kdshop.admin.dto.AssignRolesRequest;
 import com.kdshop.common.ApiResponse;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,9 +21,12 @@ import java.util.Map;
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
+    private final AdminCustomerActivityService customerActivityService;
 
-    public AdminUserController(AdminUserService adminUserService) {
+    public AdminUserController(AdminUserService adminUserService,
+                               AdminCustomerActivityService customerActivityService) {
         this.adminUserService = adminUserService;
+        this.customerActivityService = customerActivityService;
     }
 
     @GetMapping
@@ -33,6 +38,11 @@ public class AdminUserController {
     @GetMapping("/{id}")
     public ApiResponse<AdminUserView> detail(@PathVariable Long id) {
         return ApiResponse.ok(adminUserService.detail(id));
+    }
+
+    @GetMapping("/{id}/activity")
+    public ApiResponse<AdminUserActivityView> activity(@PathVariable Long id) {
+        return ApiResponse.ok(customerActivityService.activity(id));
     }
 
     @PostMapping("/{id}/disable")

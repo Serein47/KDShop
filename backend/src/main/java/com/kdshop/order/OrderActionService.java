@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.order;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -7,6 +8,8 @@ import com.kdshop.checkout.entity.UserCoupon;
 import com.kdshop.checkout.mapper.UserCouponMapper;
 import com.kdshop.common.BusinessException;
 import com.kdshop.common.ErrorCode;
+import com.kdshop.mail.MailOutboxWriter;
+import com.kdshop.mail.MailTemplateType;
 import com.kdshop.order.dto.OrderCancelResult;
 import com.kdshop.order.dto.SubOrderConfirmResult;
 import com.kdshop.order.entity.MerchantOrder;
@@ -25,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 订单动作：取消与确认收货。
@@ -40,11 +44,12 @@ public class OrderActionService {
     private final SkuMapper skuMapper;
     private final UserCouponMapper userCouponMapper;
     private final PaymentMapper paymentMapper;
+    private final MailOutboxWriter mailOutboxWriter;
 
     public OrderActionService(OrderMapper orderMapper, MerchantOrderMapper merchantOrderMapper,
                               OrderItemMapper orderItemMapper, OrderStatusLogMapper statusLogMapper,
                               SkuMapper skuMapper, UserCouponMapper userCouponMapper,
-                              PaymentMapper paymentMapper) {
+                              PaymentMapper paymentMapper, MailOutboxWriter mailOutboxWriter) {
         this.orderMapper = orderMapper;
         this.merchantOrderMapper = merchantOrderMapper;
         this.orderItemMapper = orderItemMapper;
@@ -52,6 +57,7 @@ public class OrderActionService {
         this.skuMapper = skuMapper;
         this.userCouponMapper = userCouponMapper;
         this.paymentMapper = paymentMapper;
+        this.mailOutboxWriter = mailOutboxWriter;
     }
 
     @Transactional
@@ -145,6 +151,12 @@ public class OrderActionService {
         insertLog("MERCHANT_ORDER", order.getId(), sub.getId(),
                 "SHIPPED", "COMPLETED", "USER", userId, "confirm:" + subOrderNo);
         String orderStatus = recomputeOrderStatus(order, "confirm:" + subOrderNo);
+        mailOutboxWriter.enqueueToUser(userId, MailTemplateType.ORDER_CONFIRMED,
+                "order_confirmed:" + subOrderNo, Map.of(
+                        "orderNo", order.getOrderNo(),
+                        "subOrderNo", subOrderNo,
+                        "completedAt", now.toString(),
+                        "orderUrl", "/orders/" + order.getOrderNo()));
         return new SubOrderConfirmResult(subOrderNo, "COMPLETED", orderStatus);
     }
 

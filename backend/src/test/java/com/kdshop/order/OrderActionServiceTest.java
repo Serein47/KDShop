@@ -1,9 +1,12 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 package com.kdshop.order;
 
 import com.kdshop.catalog.mapper.SkuMapper;
 import com.kdshop.checkout.mapper.UserCouponMapper;
 import com.kdshop.common.BusinessException;
 import com.kdshop.common.ErrorCode;
+import com.kdshop.mail.MailOutboxWriter;
+import com.kdshop.mail.MailTemplateType;
 import com.kdshop.order.dto.OrderCancelResult;
 import com.kdshop.order.dto.SubOrderConfirmResult;
 import com.kdshop.order.entity.MerchantOrder;
@@ -49,6 +52,7 @@ class OrderActionServiceTest {
     @Mock private SkuMapper skuMapper;
     @Mock private UserCouponMapper userCouponMapper;
     @Mock private PaymentMapper paymentMapper;
+    @Mock private MailOutboxWriter mailOutboxWriter;
 
     private OrderActionService service;
 
@@ -64,7 +68,7 @@ class OrderActionServiceTest {
     @BeforeEach
     void setUp() {
         service = new OrderActionService(orderMapper, merchantOrderMapper, orderItemMapper,
-                statusLogMapper, skuMapper, userCouponMapper, paymentMapper);
+                statusLogMapper, skuMapper, userCouponMapper, paymentMapper, mailOutboxWriter);
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated(1L, null, List.of()));
     }
@@ -151,6 +155,10 @@ class OrderActionServiceTest {
         verify(merchantOrderMapper).update(any(), any());
         verify(orderMapper).update(any(), any());
         verify(statusLogMapper, org.mockito.Mockito.times(2)).insert(any(OrderStatusLog.class));
+        verify(mailOutboxWriter).enqueueToUser(org.mockito.ArgumentMatchers.eq(1L),
+                org.mockito.ArgumentMatchers.eq(MailTemplateType.ORDER_CONFIRMED),
+                org.mockito.ArgumentMatchers.eq("order_confirmed:KD202610010003-1"),
+                org.mockito.ArgumentMatchers.anyMap());
     }
 
     @Test

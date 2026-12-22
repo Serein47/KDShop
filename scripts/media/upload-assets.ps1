@@ -1,3 +1,4 @@
+# AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 # 把本地演示图片同步到 MinIO，并开放公共只读。
 # 默认通过 WSL 调 docker（本项目基础设施跑在 WSL 里）；Windows 侧有原生 docker 时加 -Native。
 param(

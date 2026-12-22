@@ -1,3 +1,4 @@
+// AI 辅助生成（DeepSeek Harness）｜披露见 docs/ai-usage.md
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { addCartItem, fetchCart, mergeCart, patchCartItem, removeCartItem, type CartView } from '@/api/cart'
